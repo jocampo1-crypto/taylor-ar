@@ -248,9 +248,21 @@ async function startAR(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
    throw new Error('Este navegador no permite acceder a la cámara. Abre el proyecto en Chrome actualizado.');
   }
-  if(!window.AFRAME || !window.AFRAME.components || !window.AFRAME.components.arjs){
-   throw new Error('No se pudieron cargar las bibliotecas de realidad aumentada. Comprueba tu conexión a Internet y recarga la página.');
-  }
+ if (!window.AFRAME || !window.AFRAME.components) {
+  throw new Error('A-Frame no se pudo cargar correctamente.');
+}
+
+const componentesAR = Object.keys(AFRAME.components)
+  .filter(nombre => nombre.toLowerCase().includes('ar'));
+
+if (!AFRAME.components.arjs) {
+  hint.textContent =
+    'A-Frame sí cargó. Componentes AR encontrados: ' +
+    (componentesAR.join(', ') || 'ninguno');
+
+  $('startCamera').disabled = false;
+  return;
+}
   // No abrimos getUserMedia manualmente aquí. AR.js debe solicitar y gestionar
   // el flujo de cámara una sola vez para evitar conflictos con el dispositivo.
   hint.textContent='Iniciando AR.js y solicitando permiso de cámara…';
