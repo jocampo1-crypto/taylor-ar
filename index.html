@@ -248,7 +248,15 @@ async function startAR(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
    throw new Error('Este navegador no permite acceder a la cámara. Abre el proyecto en Chrome actualizado.');
   }
- if (!window.AFRAME || !window.AFRAME.components) {
+ if (
+  !window.AFRAME ||
+  !window.AFRAME.components ||
+  !window.AFRAME.components['arjs-anchor']
+) {
+  throw new Error(
+    'No se ha cargado el componente de marcadores de AR.js.'
+  );
+}
   throw new Error('A-Frame no se pudo cargar correctamente.');
 }
 
