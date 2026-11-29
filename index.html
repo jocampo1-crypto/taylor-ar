@@ -247,7 +247,7 @@ async function startAR(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
    throw new Error('Este navegador no permite acceder a la cámara. Abre el proyecto en Chrome actualizado.');
   }
-  if(!window.AFRAME || !window.AFRAME.components || !window.AFRAME.components.arjs){
+  if(!window.AFRAME || !window.AFRAME.components || !window.AFRAME.components['arjs-anchor']){
    throw new Error('No se pudieron cargar las bibliotecas de realidad aumentada. Comprueba tu conexión a Internet y recarga la página.');
   }
   // No abrimos getUserMedia manualmente aquí. AR.js debe solicitar y gestionar
@@ -260,17 +260,18 @@ async function startAR(){
   const scene=$('arMount').querySelector('a-scene');
   let loaded=false;
   scene.addEventListener('loaded',()=>{loaded=true;sceneReady=true;drawARGraph();hint.textContent='Escena AR preparada. Esperando la cámara…'});
-  scene.addEventListener('camera-error',(event)=>{
-   console.error('AR.js camera-error:',event.detail || event);
-   hint.textContent='AR.js no pudo abrir la cámara. Revisa el permiso de Chrome y cierra otras aplicaciones que puedan estar usando la cámara.';
+  // AR.js publica los eventos del flujo de cámara en window.
+  window.addEventListener('camera-error',(event)=>{
+   console.error('AR.js camera-error:',event.detail || event.error || event);
+   hint.textContent='AR.js no pudo abrir la cámara. Revisa el permiso de Chrome para este sitio y cierra otras aplicaciones que puedan usarla.';
    $('startCamera').disabled=false;
-  });
-  scene.addEventListener('camera-init',()=>{
+  },{once:true});
+  window.addEventListener('camera-init',()=>{
    hint.textContent='Cámara iniciada correctamente. Apunta al marcador Hiro.';
-  });
-  scene.addEventListener('arjs-video-loaded',()=>{
+  },{once:true});
+  window.addEventListener('arjs-video-loaded',()=>{
    hint.textContent='Video de cámara recibido. Buscando el marcador Hiro…';
-  });
+  },{once:true});
   const marker=$('arMount').querySelector('#hiroMarker');
   marker.addEventListener('markerFound',()=>hint.textContent='¡Hiro detectado! La gráfica está sobre el marcador.');
   marker.addEventListener('markerLost',()=>hint.textContent='No se detecta Hiro. Vuelve a enfocar el marcador.');
