@@ -95,7 +95,10 @@ input[type=range]{width:100%;accent-color:var(--cyan);margin:8px 0}
 <div id="arMount"></div>
 <div id="arHint">Pulsa «prueba nueva» y apunta al marcador Hiro.</div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-<button id="startCamera" class="primary" type="button" onclick="alert('El botón sí responde')">Iniciar cámara</button>
+<button id="startCamera" class="primary" type="button"
+onclick="event.stopImmediatePropagation();document.getElementById('arHint').textContent='¡EL BOTÓN SÍ RESPONDE!'">
+Iniciar cámara
+</button>
 <button id="stopCamera" type="button">Detener cámara</button>
 </div>
 <p class="note">En este modo la cámara reconoce el marcador Hiro y coloca la curva sobre él. La página debe abrirse mediante HTTPS y debes permitir el acceso a la cámara.</p>
